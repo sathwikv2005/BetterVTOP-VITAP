@@ -53,7 +53,7 @@ export async function getTimeTable(setLoading, overrideSemID) {
 		const html = await response.text()
 		const document = parseDocument(html)
 
-		const timetable = parseTimeTable(document)
+		const timetable = parseTimeTable(document) ?? []
 
 		await AsyncStorage.setItem(
 			'timetable',
