@@ -10,6 +10,7 @@ export default function MarksItem({ item, ...props }) {
 	const [totalScored, setTotalScored] = useState(0)
 	const [totalWeitage, setTotalWeitage] = useState(0)
 	const { colorTheme } = useContext(ColorThemeContext)
+
 	useEffect(() => {
 		let total = 0
 		let totalWeitage = 0
@@ -43,11 +44,9 @@ export default function MarksItem({ item, ...props }) {
 			shadowRadius: 5,
 		},
 		box: {
-			padding: 8,
+			paddingVertical: 8,
 			paddingHorizontal: 20,
-			// width: '50%',
 			justifyContent: 'center',
-			flexDirection: 'column',
 		},
 		left: {
 			marginTop: 10,
@@ -58,6 +57,7 @@ export default function MarksItem({ item, ...props }) {
 			flexDirection: 'row',
 			alignItems: 'center',
 			justifyContent: 'space-between',
+			alignSelf: 'stretch',
 		},
 		title: {
 			color: colorTheme.main.text,
@@ -93,15 +93,20 @@ export default function MarksItem({ item, ...props }) {
 			borderLeftWidth: 10,
 			borderLeftColor: colorTheme.accent.primary,
 		},
-		weitage: {
-			// marginTop: 1,
-			fontWeight: 500,
-			fontSize: 15,
-		},
 		faculty: {
 			fontWeight: 400,
 			fontSize: 13,
 			color: colorTheme.main.tertiary,
+			flex: 1,
+			flexShrink: 1,
+			marginRight: 10,
+		},
+		weitage: {
+			fontWeight: 500,
+			fontSize: 15,
+			flexShrink: 0,
+			minWidth: 85,
+			textAlign: 'right',
 		},
 	})
 
