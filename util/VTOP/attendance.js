@@ -54,10 +54,10 @@ export async function getAttendance(setLoading, overrideSemID) {
 		const html = await response.text()
 		const document = parseDocument(html)
 
-		const attendance = parseAttendance(document)
+		const attendance = parseAttendance(document) ?? []
 
 		const [attendanceData, capstoneSDP] = await Promise.all([
-			getAttendanceDetails(setLoading),
+			getAttendanceDetails(setLoading, attendance, semID),
 			fetchSDPAttendance(setLoading, jsessionId, csrf, semID, regNo),
 		])
 
@@ -85,25 +85,20 @@ export async function getAttendance(setLoading, overrideSemID) {
 	}
 }
 
-export async function getAttendanceDetails(setLoading) {
+export async function getAttendanceDetails(setLoading, attendance, overrideSemID) {
 	try {
-		const cached = await AsyncStorage.getItem('attendance')
-		const attendanceArray = cached ? JSON.parse(cached).attendance : null
+		let attendanceArray = attendance
 
-		if (!attendanceArray || attendanceArray.length === 0) {
-			console.log('No cached attendance')
-			ToastAndroid.show('Failed to fetch data from VTOP. Please try again.', ToastAndroid.SHORT)
-			if (setLoading) setLoading(false)
-			return goToDrawerTab('login')
+		if (!attendanceArray) {
+			const cached = await AsyncStorage.getItem('attendance')
+			attendanceArray = cached ? (JSON.parse(cached).attendance ?? []) : []
 		}
 
 		const attendanceData = await Promise.all(
 			attendanceArray.map(({ courseID, classType }) =>
-				fetchAttendanceDetails(setLoading, courseID, classType),
+				fetchAttendanceDetails(setLoading, courseID, classType, overrideSemID),
 			),
 		)
-
-		// const attendanceData = [await fetchAttendanceDetails('AM_CSE1005_00100', 'ETH')]
 
 		await AsyncStorage.setItem(
 			'attendanceData',
@@ -120,7 +115,7 @@ export async function getAttendanceDetails(setLoading) {
 	}
 }
 
-export async function fetchAttendanceDetails(setLoading, ID, type) {
+export async function fetchAttendanceDetails(setLoading, ID, type, overrideSemID) {
 	try {
 		const [[, csrf], [, jsessionId], [, regNo], [, savedSem]] = await AsyncStorage.multiGet([
 			'csrfToken',
@@ -129,7 +124,7 @@ export async function fetchAttendanceDetails(setLoading, ID, type) {
 			'sem',
 		])
 		const sem = await JSON.parse(savedSem)
-		const semID = sem?.semID
+		const semID = overrideSemID || sem?.semID
 		if (!csrf || !jsessionId || !regNo || !semID) {
 			await AsyncStorage.multiRemove(['csrfToken', 'sessionId'])
 			ToastAndroid.show('Failed to fetch data from VTOP. Please try again.', ToastAndroid.SHORT)
@@ -236,7 +231,7 @@ async function fetchSDPAttendance(setLoading, jsessionId, csrf, semID, regNo) {
 	const html = await response.text()
 	const document = parseDocument(html)
 
-	const attendance = parseSDPAttendance(document)
+	const attendance = parseSDPAttendance(document) ?? []
 
 	return attendance
 }

@@ -2,7 +2,11 @@ import { selectAll, selectOne } from 'css-select'
 
 export function parseTimeTable(document) {
 	const table = selectOne('#timeTableStyle', document)
+	if (!table) return []
+
 	const rows = selectAll('tr', table)
+	if (rows.length <= 4) return []
+
 	const courseMap = getCourseTitleMap(document)
 	const facultyMap = getFacultyMap(document)
 
