@@ -128,40 +128,8 @@ function MainApp() {
 
 	const otpPromiseRef = useRef(null)
 	const modalRef = useRef(null)
-	const inputsRef = useRef([])
-	const [otpArray, setOtpArray] = useState(['', '', '', '', '', ''])
-
-	const handleChange = (text, index) => {
-		if (!/^\d?$/.test(text)) return
-
-		const newOtp = [...otpArray]
-		newOtp[index] = text
-		setOtpArray(newOtp)
-
-		if (text && index < 5) {
-			inputsRef.current[index + 1]?.focus()
-		}
-	}
-
-	const handleKeyPress = (e, index) => {
-		const key = e?.nativeEvent?.key
-
-		if (key === 'Backspace') {
-			const newOtp = [...otpArray]
-
-			if (otpArray[index] !== '') {
-				newOtp[index] = ''
-				setOtpArray(newOtp)
-			} else if (index > 0) {
-				newOtp[index - 1] = ''
-				setOtpArray(newOtp)
-
-				inputsRef.current[index - 1]?.focus()
-			}
-		}
-	}
-
-	const otp = otpArray.join('')
+	const otpInputRef = useRef(null)
+	const [otp, setOtp] = useState('')
 
 	useEffect(() => {
 		registerOtpHandler(({ resolve, reject }) => {
@@ -504,10 +472,10 @@ function MainApp() {
 					borderTopRightRadius: 20,
 				}}
 				onOpened={() => {
-					inputsRef.current[0]?.focus()
+					otpInputRef.current?.focus()
 				}}
 				onClosed={() => {
-					setOtpArray(['', '', '', '', '', ''])
+					setOtp('')
 
 					if (otpPromiseRef.current) {
 						otpPromiseRef.current.reject(new Error('OTP cancelled'))
@@ -536,49 +504,36 @@ function MainApp() {
 							Enter OTP
 						</Text>
 
-						<View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-							{otpArray.map((digit, index) => (
-								<View
-									key={index}
-									style={{
-										width: 45,
-										height: 60,
-										borderRadius: 10,
-										overflow: 'hidden',
-										borderWidth: 1,
-										borderColor: colorTheme.accent.secondary,
-									}}
-								>
-									<View
-										pointerEvents="none"
-										style={{
-											...StyleSheet.absoluteFillObject,
-											backgroundColor: colorTheme.accent.secondary,
-											opacity: 0.35,
-										}}
-									/>
-
-									<TextInput
-										ref={(ref) => (inputsRef.current[index] = ref)}
-										value={digit}
-										onChangeText={(text) => handleChange(text, index)}
-										onKeyPress={(e) => handleKeyPress(e, index)}
-										keyboardType="number-pad"
-										maxLength={1}
-										style={{
-											flex: 1,
-											textAlign: 'center',
-											fontSize: 20,
-											color: colorTheme.main.text,
-										}}
-									/>
-								</View>
-							))}
-						</View>
+						<TextInput
+							ref={otpInputRef}
+							value={otp}
+							onChangeText={setOtp}
+							placeholder="Enter your OTP"
+							placeholderTextColor={colorTheme.main.text + '80'}
+							keyboardType="default"
+							autoCapitalize="none"
+							autoCorrect={false}
+							spellCheck={false}
+							style={{
+								width: '100%',
+								height: 60,
+								borderRadius: 10,
+								borderWidth: 1,
+								borderColor: colorTheme.accent.secondary,
+								backgroundColor: withOpacity(colorTheme.accent.secondary, 0.35),
+								paddingHorizontal: 15,
+								textAlign: 'center',
+								fontSize: 22,
+								color: colorTheme.main.text,
+								letterSpacing: 2,
+							}}
+						/>
 
 						<Pressable
+							disabled={!otp.length}
 							onPress={() => {
-								const otp = otpArray.join('')
+								if (!otp.length) return
+
 								otpPromiseRef.current?.resolve(otp)
 								otpPromiseRef.current = null
 								modalRef.current?.close()
@@ -591,6 +546,7 @@ function MainApp() {
 								borderRadius: 10,
 								width: '100%',
 								alignItems: 'center',
+								opacity: otp.length ? 1 : 0.5,
 							}}
 						>
 							<Text

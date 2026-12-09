@@ -238,11 +238,13 @@ export async function validateOTP(cookie, csrf, username) {
 	try {
 		const otp = await requestOtp()
 
-		if (!otp || otp.length < 6) return { error: 'OTP must be 6 digits.' }
+		if (typeof otp !== 'string' || !otp.length) {
+			return { error: 'OTP cannot be empty.' }
+		}
 
 		const response = await fetch(
 			Constants.expoConfig.extra.apiUrl +
-				`/api/login/validate/otp?otp=${otp}&jsessionId=${cookie}&csrf=${csrf}`,
+				`/api/login/validate/otp?otp=${encodeURIComponent(otp)}&jsessionId=${encodeURIComponent(cookie)}&csrf=${encodeURIComponent(csrf)}`,
 		)
 
 		const data = await response.json()
@@ -256,6 +258,7 @@ export async function validateOTP(cookie, csrf, username) {
 				['csrfToken', csrf],
 				['sessionId', cookie],
 			])
+
 		await AsyncStorage.setItem('username', username.toUpperCase())
 
 		return await vtopLogin()
